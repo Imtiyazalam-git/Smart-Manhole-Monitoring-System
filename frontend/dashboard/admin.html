@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Admin Dashboard</title>
+
+<link rel="stylesheet" href="../css/styles.css">
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+</head>
+
+<body>
+
+<!-- AUTH CHECK -->
+<script type="module">
+import { checkAuth, checkRole, logout } from "../js/auth.js";
+
+checkAuth();
+checkRole("Admin");
+
+window.logoutUser = logout;
+</script>
+
+<header class="topbar">
+<h2>Admin Dashboard</h2>
+<button onclick="logoutUser()">Logout</button>
+</header>
+
+<div class="dashboard">
+
+<!-- STATS -->
+<div class="stats-grid">
+
+<div class="card">
+<h3>Total Complaints</h3>
+<p id="totalComplaints">0</p>
+</div>
+
+<div class="card">
+<h3>Pending</h3>
+<p id="pendingComplaints">0</p>
+</div>
+
+<div class="card">
+<h3>In Progress</h3>
+<p id="progressComplaints">0</p>
+</div>
+
+<div class="card">
+<h3>Resolved</h3>
+<p id="resolvedComplaints">0</p>
+</div>
+
+</div>
+
+<!-- TABLE -->
+<div class="table-container">
+
+<h2>All Complaints</h2>
+
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>User</th>
+<th>Location</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="complaintTable"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<script type="module" src="../js/admin.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All Complaints - SMMS</title>
+<link rel="stylesheet" href="../css/styles.css">
+<script src="../js/runtime-config-global.js"></script>
+</head>
+
+<body>
+
+<header class="topbar">
+    <h2>📋 All Complaints</h2>
+    <a href="../index.html" style="color:white;">Home</a>
+</header>
+
+<div class="dashboard">
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody id="complaintTable"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+const API = window.SMMS_RUNTIME_CONFIG.apiBaseUrl;
+
+const priorityColors = {
+    Low:      "#2ecc71",
+    Medium:   "#f39c12",
+    High:     "#e67e22",
+    Critical: "#e74c3c"
+};
+
+const statusColors = {
+    Pending:       "#f39c12",
+    "In Progress": "#3498db",
+    Resolved:      "#2ecc71"
+};
+
+async function loadComplaints() {
+    const tbody = document.getElementById("complaintTable");
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Loading...</td></tr>`;
+
+    try {
+        const res = await fetch(API + "/complaints");
+        const complaints = await res.json();
+
+        if (!complaints.length) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#888;">No complaints found</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = "";
+        complaints.forEach(c => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${c._id.slice(-6).toUpperCase()}</td>
+                    <td>${c.title}</td>
+                    <td>${c.category || "-"}</td>
+                    <td><span style="color:${priorityColors[c.priority] || '#333'};font-weight:bold;">${c.priority}</span></td>
+                    <td><span style="color:${statusColors[c.status] || '#333'};font-weight:bold;">${c.status}</span></td>
+                    <td><a href="details.html?id=${c._id}" style="color:#0d6efd;">View</a></td>
+                </tr>`;
+        });
+    } catch(err) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:red;">Failed to load complaints</td></tr>`;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", loadComplaints);
+</script>
+
+</body>
+</html>

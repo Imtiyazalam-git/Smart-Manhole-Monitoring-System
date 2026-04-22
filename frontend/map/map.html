@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Manhole Map - SMMS</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { font-family: Arial, sans-serif; }
+
+.map-header {
+    background: #0d6efd;
+    color: white;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.map-header a { color: white; text-decoration: none; }
+
+.map-legend {
+    position: absolute;
+    bottom: 30px;
+    right: 10px;
+    background: white;
+    padding: 12px 16px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    z-index: 1000;
+    font-size: 13px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+}
+
+#map {
+    height: calc(100vh - 50px);
+    width: 100%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="map-header">
+    <h3>🗺️ Smart Manhole Map — Live</h3>
+    <a href="../index.html">← Home</a>
+</div>
+
+<div id="map"></div>
+
+<div class="map-legend">
+    <strong>Legend</strong>
+    <div class="legend-item"><div class="legend-dot" style="background:green;"></div> Safe</div>
+    <div class="legend-item"><div class="legend-dot" style="background:orange;"></div> Warning</div>
+    <div class="legend-item"><div class="legend-dot" style="background:red;"></div> Danger</div>
+    <div class="legend-item"><div style="width:14px;height:14px;background:url('https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png') center/contain no-repeat;"></div> Complaint</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script src="../js/runtime-config-global.js"></script>
+
+<script src="../js/map.js"></script>
+
+<script>
+// Real-time sensor updates via Socket.IO
+const socket = io(window.SMMS_RUNTIME_CONFIG.socketUrl);
+
+socket.on("sensorUpdate", sensor => {
+    // Dispatch as custom DOM event so map.js picks it up
+    document.dispatchEvent(
+        new CustomEvent("sensorUpdate", { detail: sensor })
+    );
+});
+</script>
+
+</body>
+</html>

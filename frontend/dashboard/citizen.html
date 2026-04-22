@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Citizen Dashboard</title>
+
+<link rel="stylesheet" href="../css/styles.css">
+
+<style>
+
+/* PAGE */
+.dashboard{
+padding:20px;
+max-width:500px;
+margin:auto;
+}
+
+/* FORM */
+.form{
+display:flex;
+flex-direction:column;
+gap:12px;
+}
+
+input, textarea{
+padding:10px;
+border:1px solid #ccc;
+border-radius:6px;
+font-size:14px;
+}
+
+textarea{
+height:100px;
+}
+
+/* BUTTONS */
+button{
+padding:10px;
+border:none;
+border-radius:6px;
+background:#0d6efd;
+color:white;
+cursor:pointer;
+font-weight:bold;
+}
+
+button:hover{
+background:#0b5ed7;
+}
+
+/* PREVIEW */
+#preview img, #preview video{
+margin-top:10px;
+border-radius:8px;
+}
+
+/* MESSAGE */
+#message{
+margin-top:10px;
+font-weight:bold;
+}
+
+/* HEADER */
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:#0d6efd;
+color:white;
+padding:15px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- AUTH -->
+<script type="module">
+import { checkAuth, checkRole, logout } from "../js/auth.js";
+
+checkAuth();
+checkRole("Citizen");
+
+window.logoutUser = logout;
+</script>
+
+<header class="topbar">
+<h2>Citizen Dashboard</h2>
+<button onclick="logoutUser()">Logout</button>
+</header>
+
+<div class="dashboard">
+
+<h2>Submit Complaint</h2>
+
+<form id="complaintForm" class="form">
+
+<input type="text" id="title" placeholder="Complaint Title" required>
+
+<textarea id="description" placeholder="Describe the issue..." required></textarea>
+
+<input type="text" id="lat" placeholder="Latitude" required>
+<input type="text" id="lng" placeholder="Longitude" required>
+
+<button type="button" onclick="getLocation()">📍 Use My Location</button>
+
+<!-- FILE INPUT -->
+<input type="file" id="media" accept="image/*,video/*">
+
+<!-- PREVIEW -->
+<div id="preview"></div>
+
+<button type="submit">Submit Complaint</button>
+
+</form>
+
+<div id="message"></div>
+
+</div>
+
+<script type="module" src="../js/citizen.js"></script>
+
+</body>
+</html>

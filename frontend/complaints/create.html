@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submit Complaint - SMMS</title>
+<link rel="stylesheet" href="../css/styles.css">
+<style>
+.form { max-width: 500px; }
+input, textarea, select { width: 100%; }
+#message { margin-top: 12px; font-weight: bold; }
+.preview-media { margin-top: 10px; border-radius: 8px; }
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <h2>✉️ Submit Complaint</h2>
+    <a href="../index.html" style="color:white;">Home</a>
+</header>
+
+<div class="dashboard">
+
+    <form id="complaintForm" class="form" enctype="multipart/form-data">
+
+        <input type="text" id="title" placeholder="Complaint Title" required>
+
+        <textarea id="description" placeholder="Describe the issue..." required></textarea>
+
+        <select id="category">
+            <option value="Overflow">Overflow</option>
+            <option value="Blockage">Blockage</option>
+            <option value="Odor">Odor</option>
+            <option value="Damage">Damage</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <select id="priority">
+            <option value="Low">Low Priority</option>
+            <option value="Medium" selected>Medium Priority</option>
+            <option value="High">High Priority</option>
+            <option value="Critical">Critical</option>
+        </select>
+
+        <input type="text" id="address" placeholder="Address / Location Description">
+
+        <div style="display:flex;gap:10px;">
+            <input type="text" id="lat" placeholder="Latitude" style="flex:1;">
+            <input type="text" id="lng" placeholder="Longitude" style="flex:1;">
+        </div>
+
+        <button type="button" onclick="getLocation()" style="background:#6c757d;">
+            📍 Use My Location
+        </button>
+
+        <input type="file" id="media" accept="image/*,video/*">
+        <div id="preview"></div>
+
+        <button type="submit">Submit Complaint</button>
+
+    </form>
+
+    <div id="message"></div>
+
+</div>
+
+<script type="module">
+import CONFIG from "../js/config.js";
+import { checkAuth, getToken } from "../js/auth.js";
+
+checkAuth();
+
+window.getLocation = function() {
+    if (!navigator.geolocation) return alert("Geolocation not supported");
+    navigator.geolocation.getCurrentPosition(
+        pos => {
+            document.getElementById("lat").value = pos.coords.latitude;
+            document.getElementById("lng").value = pos.coords.longitude;
+        },
+        () => alert("Location access denied")
+    );
+};
+
+document.getElementById("media").addEventListener("change", e => {
+    const file = e.target.files[0];
+    const preview = document.getElementById("preview");
+    preview.innerHTML = "";
+    if (!file) return;
+    if (file.type.startsWith("image/")) {
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(file);
+        img.width = 150;
+        img.className = "preview-media";
+        preview.appendChild(img);
+    } else if (file.type.startsWith("video/")) {
+        const vid = document.createElement("video");
+        vid.src = URL.createObjectURL(file);
+        vid.controls = true;
+        vid.width = 200;
+        vid.className = "preview-media";
+        preview.appendChild(vid);
+    }
+});
+
+document.getElementById("complaintForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const msg = document.getElementById("message");
+    msg.innerText = "Submitting...";
+    msg.style.color = "#333";
+
+    const formData = new FormData();
+    formData.append("title",       document.getElementById("title").value);
+    formData.append("description", document.getElementById("description").value);
+    formData.append("category",    document.getElementById("category").value);
+    formData.append("priority",    document.getElementById("priority").value);
+    formData.append("address",     document.getElementById("address").value);
+    formData.append("lat",         document.getElementById("lat").value);
+    formData.append("lng",         document.getElementById("lng").value);
+
+    const file = document.getElementById("media").files[0];
+    if (file) formData.append("media", file);
+
+    try {
+        const res = await fetch(`${CONFIG.API_BASE_URL}${CONFIG.ENDPOINTS.COMPLAINTS}`, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${getToken()}`
+            },
+            body: formData
+        });
+        const data = await res.json();
+        if (res.ok) {
+            msg.innerText = "✅ Complaint submitted successfully!";
+            msg.style.color = "green";
+            e.target.reset();
+            document.getElementById("preview").innerHTML = "";
+        } else {
+            throw new Error(data.message || "Submission failed");
+        }
+    } catch(err) {
+        msg.innerText = "❌ " + err.message;
+        msg.style.color = "red";
+    }
+});
+</script>
+
+</body>
+</html>

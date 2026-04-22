@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMMS — Smart Manhole Monitoring System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+
+/* ─── TOKENS ─── */
+:root {
+  --p:  #1a56db;
+  --p2: #1e40af;
+  --a:  #0ea5e9;
+  --s:  #10b981;
+  --bg: #f1f5f9;
+  --t1: #0f172a;
+  --t2: #334155;
+  --t3: #64748b;
+  --border: #e2e8f0;
+  --r: 12px;
+  --rL: 20px;
+  --sh: 0 4px 14px rgba(0,0,0,0.09);
+  --shL: 0 20px 44px rgba(0,0,0,0.13);
+}
+
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--t2);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── NAVBAR ─── */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 48px;
+  height: 64px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--p);
+  text-decoration: none;
+}
+.nav-logo .logo-box {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--p), var(--a));
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 2px 8px rgba(26,86,219,0.32);
+}
+.nav-links-bar {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  list-style: none;
+}
+.nav-links-bar a {
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--t3);
+  transition: color .2s;
+}
+.nav-links-bar a:hover { color: var(--p); }
+.nav-cta {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.btn-outline {
+  padding: 9px 22px;
+  border: 1.5px solid var(--p);
+  border-radius: 9999px;
+  color: var(--p);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  background: transparent;
+  text-decoration: none;
+  transition: all .2s;
+  font-family: inherit;
+}
+.btn-outline:hover { background: var(--p); color: white; }
+.btn-fill {
+  padding: 9px 22px;
+  background: linear-gradient(135deg, var(--p), var(--a));
+  border: none;
+  border-radius: 9999px;
+  color: white;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all .2s;
+  font-family: inherit;
+  box-shadow: 0 2px 8px rgba(26,86,219,0.3);
+}
+.btn-fill:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(26,86,219,0.4); }
+
+/* ─── HERO ─── */
+.hero {
+  background: linear-gradient(140deg, #0f2167 0%, #1a56db 45%, #0284c7 80%, #06b6d4 100%);
+  color: white;
+  padding: 100px 48px 90px;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 9999px;
+  padding: 6px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 28px;
+  position: relative;
+}
+.hero-badge .dot {
+  width: 8px; height: 8px;
+  background: #4ade80;
+  border-radius: 50%;
+  animation: blink 1.6s infinite;
+}
+@keyframes blink {
+  0%,100% { opacity:1; }
+  50%      { opacity:0.3; }
+}
+.hero h1 {
+  font-size: clamp(32px, 5vw, 58px);
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: 20px;
+  position: relative;
+}
+.hero h1 span {
+  background: linear-gradient(90deg, #7dd3fc, #a5f3fc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero p {
+  font-size: 18px;
+  color: rgba(255,255,255,0.82);
+  max-width: 560px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+  position: relative;
+}
+.hero-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  position: relative;
+}
+.hero-btn-primary {
+  padding: 15px 36px;
+  background: white;
+  color: var(--p);
+  border: none;
+  border-radius: 9999px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all .22s;
+  font-family: inherit;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+}
+.hero-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.22); }
+.hero-btn-secondary {
+  padding: 15px 36px;
+  background: rgba(255,255,255,0.14);
+  color: white;
+  border: 1.5px solid rgba(255,255,255,0.4);
+  border-radius: 9999px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all .22s;
+  font-family: inherit;
+  backdrop-filter: blur(6px);
+}
+.hero-btn-secondary:hover { background: rgba(255,255,255,0.24); border-color: rgba(255,255,255,0.6); }
+
+/* ─── STATS BAR ─── */
+.stats-bar {
+  background: white;
+  border-bottom: 1px solid var(--border);
+  padding: 0 48px;
+  display: flex;
+  justify-content: center;
+  gap: 0;
+}
+.stat-item {
+  padding: 28px 48px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-item:first-child { border-left: 1px solid var(--border); }
+.stat-item h3 {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--p);
+  line-height: 1;
+  margin-bottom: 5px;
+}
+.stat-item p { font-size: 13px; color: var(--t3); font-weight: 500; }
+
+/* ─── SECTIONS ─── */
+section { padding: 88px 48px; }
+section:nth-child(even) { background: white; }
+.section-label {
+  display: inline-block;
+  background: #eff6ff;
+  color: var(--p);
+  padding: 5px 14px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 14px;
+}
+.section-title {
+  font-size: clamp(26px, 3.5vw, 38px);
+  font-weight: 800;
+  color: var(--t1);
+  margin-bottom: 14px;
+  line-height: 1.25;
+}
+.section-sub {
+  font-size: 17px;
+  color: var(--t3);
+  max-width: 560px;
+  line-height: 1.7;
+  margin-bottom: 54px;
+}
+.section-center { text-align: center; }
+.section-center .section-sub { margin: 0 auto 54px; }
+
+/* ─── FEATURE CARDS ─── */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.feature-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--rL);
+  padding: 30px 28px;
+  transition: all .28s;
+  position: relative;
+  overflow: hidden;
+}
+.feature-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--p), var(--a));
+  transform: scaleX(0);
+  transition: transform .3s;
+}
+.feature-card:hover::after { transform: scaleX(1); }
+.feature-card:hover { box-shadow: var(--shL); transform: translateY(-4px); border-color: transparent; }
+.feature-icon {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-bottom: 18px;
+}
+.feature-card h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--t1);
+  margin-bottom: 9px;
+}
+.feature-card p {
+  font-size: 14px;
+  color: var(--t3);
+  line-height: 1.65;
+}
+
+/* ─── HOW IT WORKS ─── */
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  max-width: 960px;
+  margin: 0 auto;
+  position: relative;
+}
+.steps-grid::before {
+  content: '';
+  position: absolute;
+  top: 32px;
+  left: calc(16.66% + 16px);
+  right: calc(16.66% + 16px);
+  height: 2px;
+  background: linear-gradient(90deg, var(--p), var(--a));
+}
+.step {
+  text-align: center;
+  padding: 20px;
+}
+.step-num {
+  width: 64px; height: 64px;
+  background: linear-gradient(135deg, var(--p), var(--a));
+  color: white;
+  font-size: 22px;
+  font-weight: 800;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  box-shadow: 0 4px 16px rgba(26,86,219,0.34);
+  position: relative;
+  z-index: 1;
+}
+.step h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--t1);
+  margin-bottom: 10px;
+}
+.step p {
+  font-size: 14px;
+  color: var(--t3);
+  line-height: 1.65;
+}
+
+/* ─── CTA SECTION ─── */
+.cta-section {
+  background: linear-gradient(135deg, #0f2167, #1a56db, #0284c7);
+  color: white;
+  text-align: center;
+  padding: 90px 48px;
+}
+.cta-section h2 {
+  font-size: clamp(26px, 3.5vw, 40px);
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+.cta-section p {
+  font-size: 17px;
+  color: rgba(255,255,255,0.8);
+  margin-bottom: 40px;
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.cta-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* ─── FOOTER ─── */
+footer {
+  background: #0f172a;
+  color: rgba(255,255,255,0.7);
+  text-align: center;
+  padding: 32px 48px;
+  font-size: 13px;
+}
+footer strong { color: white; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  .features-grid, .steps-grid { grid-template-columns: 1fr; }
+  .steps-grid::before { display: none; }
+  .stat-item { padding: 20px 24px; }
+  section { padding: 60px 24px; }
+  nav { padding: 0 20px; }
+  .hero { padding: 70px 24px 60px; }
+  .nav-links-bar { display: none; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="index.html" class="nav-logo">
+    <div class="logo-box">🔧</div>
+    SMMS
+  </a>
+  <ul class="nav-links-bar">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how-it-works">How It Works</a></li>
+    <li><a href="dashboard.html">Live Dashboard</a></li>
+    <li><a href="complaints/list.html">Complaints</a></li>
+    <li><a href="sensors/sensors.html">Sensors</a></li>
+    <li><a href="reports/reports.html">Reports</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="login.html" class="btn-outline">Log In</a>
+    <a href="register.html" class="btn-fill">Get Started</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="dot"></span>
+    IoT-Powered &bull; Real-Time Monitoring
+  </div>
+  <h1>Smart <span>Manhole</span><br>Monitoring System</h1>
+  <p>
+    An intelligent IoT platform that monitors underground drainage systems
+    in real time — detecting gas leaks, overflow, and hazardous conditions
+    before they become disasters.
+  </p>
+  <div class="hero-buttons">
+    <a href="login.html" class="hero-btn-primary">🚀 Get Started</a>
+    <a href="dashboard.html" class="hero-btn-secondary">📊 Live Dashboard</a>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <h3>Real-Time</h3>
+    <p>Data Updates</p>
+  </div>
+  <div class="stat-item">
+    <h3>3+</h3>
+    <p>Sensor Types</p>
+  </div>
+  <div class="stat-item">
+    <h3>24/7</h3>
+    <p>Monitoring</p>
+  </div>
+  <div class="stat-item">
+    <h3>3</h3>
+    <p>User Roles</p>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-center">
+    <span class="section-label">Features</span>
+    <h2 class="section-title">Everything You Need to<br>Monitor City Infrastructure</h2>
+    <p class="section-sub">
+      SMMS combines IoT sensors, real-time data processing, and a web platform
+      to keep cities safe and maintenance teams informed.
+    </p>
+  </div>
+  <div class="features-grid">
+
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#eff6ff;">📡</div>
+      <h3>Real-Time Sensor Dashboard</h3>
+      <p>Live data from ESP32 sensors — water levels, gas concentrations, temperature and humidity — updated every few seconds via WebSocket.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#fef3c7;">⚠️</div>
+      <h3>Instant Danger Alerts</h3>
+      <p>Automatic risk assessment engine triggers visual and audio alerts when sensors detect dangerous gas levels, overflow, or open lids.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#dcfce7;">🗺️</div>
+      <h3>Interactive Map View</h3>
+      <p>Live Leaflet.js map showing all sensor locations with color-coded markers (green/orange/red) that update in real time as conditions change.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#fce7f3;">📝</div>
+      <h3>Citizen Complaint System</h3>
+      <p>Citizens can submit complaints with GPS location, description, category, and photos or videos. Authorities track and manage them end to end.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#f0fdf4;">👥</div>
+      <h3>Role-Based Access</h3>
+      <p>Three roles — Admin, Worker, and Citizen — each with dedicated dashboards and permissions. Secure JWT authentication throughout.</p>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#f5f3ff;">📊</div>
+      <h3>Analytics & Reports</h3>
+      <p>Visual analytics with Chart.js — complaint status breakdowns, category distributions, priority rankings, and complaints-over-time trends.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works">
+  <div class="section-center">
+    <span class="section-label">How It Works</span>
+    <h2 class="section-title">From Sensor to Screen<br>in Seconds</h2>
+    <p class="section-sub">
+      The entire data pipeline — from hardware sensor to browser dashboard —
+      happens automatically and continuously.
+    </p>
+  </div>
+  <div class="steps-grid">
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Sensors Collect Data</h3>
+      <p>ESP32 microcontrollers read MQ gas sensors, ultrasonic water-level sensors, and RS485 temperature/humidity probes installed in manholes.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>Server Processes &amp; Alerts</h3>
+      <p>The Node.js backend receives data, runs the risk-prediction engine, stores readings in MongoDB, and emits Socket.IO events for danger states.</p>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Dashboard Updates Live</h3>
+      <p>All connected dashboards instantly reflect new sensor data — updating charts, map markers, and stat counters — without a page refresh.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <h2>Ready to Modernize<br>Your Infrastructure?</h2>
+  <p>Start monitoring manholes in real time today. Set up takes minutes.</p>
+  <div class="cta-buttons">
+    <a href="register.html" class="hero-btn-primary">Create Account</a>
+    <a href="dashboard.html" class="hero-btn-secondary">📊 View Live Demo</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>SMMS</strong> &mdash; Smart Manhole Monitoring System &nbsp;&bull;&nbsp;
+  Built with Node.js, MongoDB &amp; IoT &nbsp;&bull;&nbsp;
+  &copy; 2026
+</footer>
+
+</body>
+</html>

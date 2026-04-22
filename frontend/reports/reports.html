@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reports & Analytics - SMMS</title>
+<link rel="stylesheet" href="../css/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="../js/runtime-config-global.js"></script>
+<style>
+.charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 20px;
+}
+.chart-box {
+    background: white;
+    padding: 24px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+.chart-box h3 { margin-top: 0; color: #333; }
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.summary-card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.07);
+}
+.summary-card h3 { margin: 0; font-size: 28px; }
+.summary-card p  { margin: 4px 0 0; color: #888; font-size: 13px; }
+@media(max-width:768px) {
+    .charts-grid   { grid-template-columns: 1fr; }
+    .summary-grid  { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <h2>📊 Reports & Analytics</h2>
+    <a href="../index.html" style="color:white;">Home</a>
+</header>
+
+<div class="dashboard">
+
+    <!-- SUMMARY CARDS -->
+    <div class="summary-grid">
+        <div class="summary-card"><h3 id="totalC">-</h3><p>Total Complaints</p></div>
+        <div class="summary-card"><h3 id="pendingC" style="color:#f39c12;">-</h3><p>Pending</p></div>
+        <div class="summary-card"><h3 id="progressC" style="color:#3498db;">-</h3><p>In Progress</p></div>
+        <div class="summary-card"><h3 id="resolvedC" style="color:#2ecc71;">-</h3><p>Resolved</p></div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts-grid">
+        <div class="chart-box">
+            <h3>Complaints by Status</h3>
+            <canvas id="statusChart"></canvas>
+        </div>
+        <div class="chart-box">
+            <h3>Complaints by Category</h3>
+            <canvas id="categoryChart"></canvas>
+        </div>
+        <div class="chart-box">
+            <h3>Complaints by Priority</h3>
+            <canvas id="priorityChart"></canvas>
+        </div>
+        <div class="chart-box">
+            <h3>Complaints Over Time</h3>
+            <canvas id="timeChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const API = window.SMMS_RUNTIME_CONFIG.apiBaseUrl;
+
+async function loadReports() {
+    try {
+        const res = await fetch(API + "/complaints");
+        const complaints = await res.json();
+
+        // Summary
+        const total    = complaints.length;
+        const pending  = complaints.filter(c => c.status === "Pending").length;
+        const progress = complaints.filter(c => c.status === "In Progress").length;
+        const resolved = complaints.filter(c => c.status === "Resolved").length;
+
+        document.getElementById("totalC").innerText    = total;
+        document.getElementById("pendingC").innerText  = pending;
+        document.getElementById("progressC").innerText = progress;
+        document.getElementById("resolvedC").innerText = resolved;
+
+        // Status Pie
+        new Chart(document.getElementById("statusChart"), {
+            type: "doughnut",
+            data: {
+                labels: ["Pending", "In Progress", "Resolved"],
+                datasets: [{ data: [pending, progress, resolved],
+                    backgroundColor: ["#f39c12", "#3498db", "#2ecc71"] }]
+            }
+        });
+
+        // Category Bar
+        const cats = {};
+        complaints.forEach(c => { cats[c.category || "Other"] = (cats[c.category || "Other"] || 0) + 1; });
+        new Chart(document.getElementById("categoryChart"), {
+            type: "bar",
+            data: {
+                labels: Object.keys(cats),
+                datasets: [{ label: "Complaints", data: Object.values(cats),
+                    backgroundColor: ["#0d6efd","#6610f2","#fd7e14","#20c997","#6c757d"] }]
+            },
+            options: { plugins: { legend: { display: false } } }
+        });
+
+        // Priority Bar
+        const pris = { Low:0, Medium:0, High:0, Critical:0 };
+        complaints.forEach(c => { if (pris[c.priority] !== undefined) pris[c.priority]++; });
+        new Chart(document.getElementById("priorityChart"), {
+            type: "bar",
+            data: {
+                labels: Object.keys(pris),
+                datasets: [{ label: "Complaints", data: Object.values(pris),
+                    backgroundColor: ["#2ecc71","#f39c12","#e67e22","#e74c3c"] }]
+            },
+            options: { plugins: { legend: { display: false } } }
+        });
+
+        // Time Line (by date)
+        const byDate = {};
+        complaints.forEach(c => {
+            const d = new Date(c.createdAt).toLocaleDateString();
+            byDate[d] = (byDate[d] || 0) + 1;
+        });
+        const sortedDates = Object.keys(byDate).sort((a,b) => new Date(a)-new Date(b));
+        new Chart(document.getElementById("timeChart"), {
+            type: "line",
+            data: {
+                labels: sortedDates,
+                datasets: [{ label: "Complaints", data: sortedDates.map(d => byDate[d]),
+                    borderColor: "#0d6efd", backgroundColor: "rgba(13,110,253,0.1)", fill: true, tension: 0.3 }]
+            }
+        });
+
+    } catch(err) {
+        console.error("Failed to load reports:", err);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", loadReports);
+</script>
+
+</body>
+</html>

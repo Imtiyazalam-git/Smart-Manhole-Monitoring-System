@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensor Monitoring - SMMS</title>
+<link rel="stylesheet" href="../css/styles.css">
+<script src="../js/runtime-config-global.js"></script>
+<style>
+.live-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #2ecc71;
+    margin-right: 6px;
+    animation: pulse 1.4s infinite;
+}
+@keyframes pulse {
+    0%,100% { opacity: 1; }
+    50%      { opacity: 0.3; }
+}
+#liveStatus { font-size: 13px; color: #888; }
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <h2>📡 Sensor Monitoring</h2>
+    <a href="../index.html" style="color:white;">Home</a>
+</header>
+
+<div class="dashboard">
+
+    <p id="liveStatus"><span class="live-dot"></span>Connecting to live feed...</p>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Sensor ID</th>
+                    <th>Water Level</th>
+                    <th>Gas Level</th>
+                    <th>Temperature</th>
+                    <th>Humidity</th>
+                    <th>Status / Lid</th>
+                </tr>
+            </thead>
+            <tbody id="sensorTable"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+<script type="module">
+import { loadSensors, updateSensor } from "../js/sensors.js";
+
+// Load initial data
+await loadSensors();
+document.getElementById("liveStatus").innerHTML =
+    `<span class="live-dot"></span>Live — updates every 5s`;
+
+// Real-time updates via Socket.IO
+const socket = io(window.SMMS_RUNTIME_CONFIG.socketUrl);
+
+socket.on("connect", () => {
+    document.getElementById("liveStatus").innerHTML =
+        `<span class="live-dot"></span>Live — Socket connected`;
+});
+
+socket.on("sensorUpdate", sensor => {
+    updateSensor(sensor);
+});
+</script>
+
+</body>
+</html>
